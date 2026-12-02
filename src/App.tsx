@@ -207,7 +207,7 @@ function AppContent() {
     return (
       <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center p-4 text-slate-400">
         <Loader2 className="w-8 h-8 text-rose-500 animate-spin mb-3" />
-        <p className="text-xs font-medium">Initializing Together...</p>
+        <p className="text-xs font-medium">Opening Watch2Together...</p>
       </div>
     );
   }

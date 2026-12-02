@@ -16,7 +16,7 @@ export const Header: React.FC<HeaderProps> = ({ roomId, onLeaveRoom, statusBadge
       <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
         {/* Logo and Brand */}
         <div className="flex items-center gap-3">
-          <a href="/" className="flex items-center gap-2 group">
+          <a href="./" className="flex items-center gap-2 group">
             <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-rose-500 via-pink-500 to-amber-400 p-[1.5px] shadow-lg shadow-rose-500/20">
               <div className="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center transition-transform group-hover:scale-105">
                 <Users className="w-5 h-5 text-rose-400" />
@@ -24,12 +24,10 @@ export const Header: React.FC<HeaderProps> = ({ roomId, onLeaveRoom, statusBadge
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="font-extrabold text-lg tracking-tight text-white">Together</span>
-                <span className="text-[10px] font-bold uppercase tracking-wider bg-rose-500/10 text-rose-400 px-1.5 py-0.5 rounded border border-rose-500/20">
-                  1-on-1
-                </span>
+                <span className="font-extrabold text-lg tracking-tight text-white">Watch<span className="brand-two">2</span>Together</span>
+                
               </div>
-              <p className="text-[11px] text-slate-400 hidden sm:block">Private watch party for two</p>
+              
             </div>
           </a>
 
@@ -63,7 +61,7 @@ export const Header: React.FC<HeaderProps> = ({ roomId, onLeaveRoom, statusBadge
             </div>
           )}
 
-          {!user && (
+          {!user && roomId && (
             <button
               onClick={() => signInWithGoogle()}
               className="text-xs bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 px-3 py-1.5 rounded-full transition-colors flex items-center gap-1.5 font-medium"

@@ -69,3 +69,70 @@
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(148, 163, 184, 0.4);
 }
+
+@theme {
+  --color-slate-950: #100e14;
+  --color-slate-900: #1c1821;
+  --color-slate-800: #332b37;
+  --color-slate-700: #504451;
+  --color-slate-400: #b5a7b6;
+  --color-rose-500: #d99aab;
+  --color-rose-600: #c98096;
+  --color-pink-600: #ab718a;
+}
+body { background: #100e14; }
+header { border-color: transparent !important; }
+header > div { max-width: 1320px !important; padding: 10px 20px; }
+.brand-two { color: #e9adbb; font-style: italic; padding: 0 2px; }
+.date-home { position: relative; isolation: isolate; width: 100%; max-width: 1440px; margin: auto; min-height: calc(100svh - 88px); display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; gap: 64px; padding: 70px 7% 95px; overflow: hidden; }
+.date-atmosphere { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.date-atmosphere i { position: absolute; width: 580px; height: 580px; border-radius: 50%; filter: blur(75px); background: #88516a; opacity: .28; left: -200px; top: -150px; animation: drift 22s ease-in-out infinite alternate; }
+.date-atmosphere i:nth-child(2) { background: #ad724e; width: 480px; height: 480px; left: 65%; top: 45%; opacity: .18; animation-delay: -9s; }
+.date-atmosphere i:nth-child(3) { background: #71608c; width: 350px; height: 350px; left: 40%; top: 20%; opacity: .15; animation-delay: -15s; }
+.orbit { position: absolute; border: 1px solid #dfb4c414; border-radius: 50%; width: 760px; height: 760px; left: -260px; top: 8%; animation: orbit 55s linear infinite; }
+.orbit::after { content: ''; position: absolute; width: 6px; height: 6px; background: #dfb4c4; box-shadow: 0 0 25px #dfb4c4; border-radius: 50%; top: 50%; right: -3px; }
+.orbit-two { width: 980px; height: 980px; top: -10%; left: -370px; animation-direction: reverse; }
+.date-intro { animation: arrive 1s ease both; }
+.date-eyebrow { color: #d2abb7; font-size: 10px; letter-spacing: .23em; text-transform: uppercase; margin-bottom: 30px; }
+.date-intro h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 400; font-size: clamp(58px,6.5vw,96px); line-height: 1.04; letter-spacing: -.045em; color: #f8eee7; }
+.date-intro h1 em { color: #e8b0be; font-weight: 400; }
+.date-description { max-width: 340px; color: #b9abb8; font-size: 14px; line-height: 1.9; margin-top: 28px; }
+.date-note { margin-top: 35px; font-size: 12px; color: #dbbdc7; display: flex; align-items: center; gap: 12px; }
+.date-note span { font-size: 28px; }
+.date-card { width: 100%; max-width: 430px; justify-self: end; background: #231d27b8; border: 1px solid #e9c4d321; border-radius: 28px; padding: 34px; backdrop-filter: blur(24px); box-shadow: 0 28px 90px #0003, inset 0 1px #ffffff09; animation: arrive 1s .15s ease both; }
+.date-card-heading { text-align: center; margin-bottom: 28px; }
+.date-heart { display: inline-grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; border: 1px solid #e0a9bd38; color: #eeb7c7; font-size: 32px; margin-bottom: 14px; animation: breathe 5s ease-in-out infinite; }
+.date-card-heading p { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 28px; color: #f6e9e2; }
+.date-tabs { display: flex; border-bottom: 1px solid #ffffff12; margin-bottom: 26px; }
+.date-tabs button { flex: 1; padding: 12px 4px; color: #ad9fac; font-size: 12px; border-bottom: 2px solid transparent; cursor: pointer; transition: color .2s; }
+.date-tabs button[aria-pressed="true"] { color: #f4d4de; border-color: #dda0b3; }
+.date-card label { display: block; font-size: 11px; color: #d4c1cb; margin: 18px 0 9px; }
+.date-card input { width: 100%; padding: 15px 14px; border: 1px solid #ffffff17; background: #110f1670; border-radius: 11px; font-size: 12px; color: #f4e8ef; }
+.date-card input::placeholder { color: #a08e9d; }
+.date-card input:focus { outline: 2px solid #d99aab; outline-offset: 3px; }
+.date-primary { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin-top: 24px; padding: 15px; border-radius: 11px; background: #e8bac7; color: #2b1822; font-weight: 700; font-size: 12px; cursor: pointer; transition: transform .2s, background .2s; }
+.date-primary:hover { transform: translateY(-2px); background: #f1cdda; }
+.date-primary:disabled { opacity: .65; cursor: wait; }
+.date-signin-note { font-size: 10px; line-height: 1.7; text-align: center; color: #b9a7b5; margin-top: 12px; }
+.date-card-footer { border-top: 1px solid #ffffff0e; padding-top: 22px; margin-top: 26px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 10px; color: #b5a3b2; }
+.date-error { color: #ffc2cf; font-size: 12px; line-height: 1.6; margin-top: 16px; }
+.date-recovery { display: block; font-size: 12px; text-decoration: underline; margin-top: 12px; }
+.date-bottom { position: absolute; bottom: 27px; left: 7%; right: 7%; display: flex; gap: 30px; color: #ac9aa9; font-size: 10px; letter-spacing: .03em; }
+button:focus-visible, a:focus-visible { outline: 2px solid #e8bac7; outline-offset: 4px; }
+@keyframes drift { to { transform: translate(100px, 100px) scale(1.15); } }
+@keyframes orbit { to { transform: rotate(360deg); } }
+@keyframes breathe { 50% { box-shadow: 0 0 30px #e0a9bd18; transform: scale(1.06); } }
+@keyframes arrive { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 760px) {
+  header > div { padding: 5px 0; }
+  .date-home { grid-template-columns: 1fr; padding: 42px 24px 35px; gap: 36px; }
+  .date-intro { text-align: center; }
+  .date-intro h1 { font-size: clamp(52px,11vw,76px); }
+  .date-description { margin: 22px auto 0; }
+  .date-note { justify-content: center; margin-top: 18px; }
+  .date-card { justify-self: center; padding: 26px; }
+  .date-bottom { position: static; justify-content: center; flex-wrap: wrap; gap: 12px 22px; text-align: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .date-home *, .date-home *::after { animation: none !important; transition: none !important; }
+}
