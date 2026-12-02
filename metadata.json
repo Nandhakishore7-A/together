@@ -1,0 +1,11 @@
+{
+  "name": "Together",
+  "description": "Real-time synchronized room app for two people to watch YouTube together, video call, and chat in private.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

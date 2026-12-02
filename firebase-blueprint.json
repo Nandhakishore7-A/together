@@ -1,0 +1,247 @@
+{
+  "entities": {
+    "Room": {
+      "title": "Room",
+      "description": "A private synchronized watch room for exactly two participants",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Cryptographically hard-to-guess room identifier",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "creatorId": {
+          "type": "string",
+          "description": "Auth UID of the room creator",
+          "maxLength": 128
+        },
+        "creatorName": {
+          "type": "string",
+          "description": "Display name of the room creator",
+          "maxLength": 50
+        },
+        "status": {
+          "type": "string",
+          "description": "Current lifecycle status of the room",
+          "enum": ["waiting", "active", "ended"]
+        },
+        "participantCount": {
+          "type": "integer",
+          "description": "Number of participants joined, strictly capped at 2"
+        },
+        "participantIds": {
+          "type": "array",
+          "description": "List of participant auth UIDs, max length 2"
+        },
+        "videoState": {
+          "type": "object",
+          "description": "Current YouTube video synchronization state"
+        },
+        "recentReaction": {
+          "type": "object",
+          "description": "Ephemeral reaction emoji shared between room participants"
+        },
+        "endedReason": {
+          "type": "string",
+          "description": "Reason why the room was terminated",
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the room was created"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the room was last updated"
+        },
+        "endedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the room ended"
+        }
+      },
+      "required": ["id", "creatorId", "creatorName", "status", "participantCount", "participantIds"]
+    },
+    "Participant": {
+      "title": "Participant",
+      "description": "A member inside a private room",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Auth UID of the participant",
+          "maxLength": 128
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name of the participant",
+          "maxLength": 50,
+          "minLength": 1
+        },
+        "role": {
+          "type": "string",
+          "description": "Role in the room",
+          "enum": ["host", "guest"]
+        },
+        "isOnline": {
+          "type": "boolean",
+          "description": "Whether participant is currently connected"
+        },
+        "audioEnabled": {
+          "type": "boolean",
+          "description": "Audio mute state"
+        },
+        "videoEnabled": {
+          "type": "boolean",
+          "description": "Camera enabled state"
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when participant joined"
+        },
+        "lastActiveAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of last activity/heartbeat"
+        }
+      },
+      "required": ["userId", "displayName", "role", "isOnline"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "A chat message sent within a room",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Message document ID",
+          "maxLength": 64
+        },
+        "roomId": {
+          "type": "string",
+          "description": "Associated room ID",
+          "maxLength": 64
+        },
+        "senderId": {
+          "type": "string",
+          "description": "Auth UID of the sender",
+          "maxLength": 128
+        },
+        "senderName": {
+          "type": "string",
+          "description": "Display name of the sender",
+          "maxLength": 50
+        },
+        "text": {
+          "type": "string",
+          "description": "Message content",
+          "maxLength": 500,
+          "minLength": 1
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of message creation"
+        }
+      },
+      "required": ["id", "roomId", "senderId", "senderName", "text"]
+    },
+    "CallSession": {
+      "title": "CallSession",
+      "description": "WebRTC SDP signaling session for two-person video calls",
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "type": "string",
+          "description": "Unique session identifier preventing stale connections"
+        },
+        "callerId": {
+          "type": "string",
+          "description": "UID of the caller"
+        },
+        "calleeId": {
+          "type": "string",
+          "description": "UID of the callee"
+        },
+        "offer": {
+          "type": "object",
+          "description": "WebRTC SDP offer"
+        },
+        "answer": {
+          "type": "object",
+          "description": "WebRTC SDP answer"
+        },
+        "status": {
+          "type": "string",
+          "description": "Call state",
+          "enum": ["idle", "calling", "connected", "ended"]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of session update"
+        }
+      },
+      "required": ["sessionId", "status"]
+    },
+    "CallCandidate": {
+      "title": "CallCandidate",
+      "description": "WebRTC ICE candidate for peer-to-peer NAT traversal",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Candidate document ID"
+        },
+        "sessionId": {
+          "type": "string",
+          "description": "Associated call session ID"
+        },
+        "senderId": {
+          "type": "string",
+          "description": "UID of the participant submitting the candidate"
+        },
+        "candidate": {
+          "type": "object",
+          "description": "Serialized RTCIceCandidate"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["caller", "callee"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp candidate was created"
+        }
+      },
+      "required": ["id", "sessionId", "senderId", "candidate", "type"]
+    }
+  },
+  "firestore": {
+    "/rooms/{roomId}": {
+      "schema": "Room",
+      "description": "Private watch rooms identified by cryptographic hard-to-guess IDs"
+    },
+    "/rooms/{roomId}/participants/{participantId}": {
+      "schema": "Participant",
+      "description": "Participants in the room, capped strictly at 2"
+    },
+    "/rooms/{roomId}/messages/{messageId}": {
+      "schema": "Message",
+      "description": "Synchronized chat messages inside the room"
+    },
+    "/rooms/{roomId}/call_session/{sessionId}": {
+      "schema": "CallSession",
+      "description": "WebRTC SDP offer/answer session between the two room members"
+    },
+    "/rooms/{roomId}/call_candidates/{candidateId}": {
+      "schema": "CallCandidate",
+      "description": "WebRTC ICE candidates for peer-to-peer connection"
+    }
+  }
+}

@@ -1,0 +1,193 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidRoom(data, rId) {
+      return data.id is string && data.id == rId &&
+             data.creatorId is string && data.creatorId.size() > 0 && data.creatorId.size() <= 128 &&
+             data.creatorName is string && data.creatorName.size() > 0 && data.creatorName.size() <= 50 &&
+             data.status in ['waiting', 'active', 'ended'] &&
+             data.participantCount is int && data.participantCount >= 1 && data.participantCount <= 2 &&
+             data.participantIds is list && data.participantIds.size() >= 1 && data.participantIds.size() <= 2;
+    }
+
+    function isValidParticipant(data, pId) {
+      return data.userId is string && data.userId == pId &&
+             data.displayName is string && data.displayName.size() > 0 && data.displayName.size() <= 50 &&
+             data.role in ['host', 'guest'] &&
+             data.isOnline is bool;
+    }
+
+    // Rooms collection
+    match /rooms/{roomId} {
+      // Strictly FORBIDDEN to list/browse rooms: prevents strangers from discovering active watch rooms
+      allow list: if false;
+
+      // Direct lookup by hard-to-guess room ID (needed to inspect room status before joining)
+      allow get: if isSignedIn() && isValidId(roomId);
+
+      // Room creation by host
+      allow create: if isSignedIn() &&
+        isValidId(roomId) &&
+        isValidRoom(incoming(), roomId) &&
+        incoming().creatorId == request.auth.uid &&
+        incoming().participantCount == 1 &&
+        incoming().participantIds == [request.auth.uid] &&
+        incoming().status == 'waiting';
+
+      // Updates to room state
+      allow update: if isSignedIn() &&
+        isValidId(roomId) &&
+        existing().status != 'ended' &&
+        isValidRoom(incoming(), roomId) &&
+        incoming().id == existing().id &&
+        incoming().creatorId == existing().creatorId && (
+          // Action 1: Host or existing participant ending the room
+          (incoming().status == 'ended' &&
+           request.auth.uid in existing().participantIds &&
+           incoming().diff(existing()).affectedKeys().hasOnly(['status', 'endedReason', 'endedAt', 'updatedAt'])) ||
+
+          // Action 2: Second participant joining the room (capped strictly at 2)
+          (existing().participantCount == 1 &&
+           incoming().participantCount == 2 &&
+           incoming().participantIds.size() == 2 &&
+           incoming().participantIds.hasAll(existing().participantIds) &&
+           incoming().participantIds.hasAll([request.auth.uid]) &&
+           incoming().diff(existing()).affectedKeys().hasOnly(['participantCount', 'participantIds', 'status', 'updatedAt'])) ||
+
+          // Action 3: Existing participant updating video state or ephemeral reaction
+          (request.auth.uid in existing().participantIds &&
+           incoming().diff(existing()).affectedKeys().hasOnly(['videoState', 'recentReaction', 'updatedAt']))
+        );
+
+      // Deletion of ended rooms allowed for room members during managed cleanup
+      allow delete: if isSignedIn() &&
+        isValidId(roomId) &&
+        existing().status == 'ended' &&
+        request.auth.uid in existing().participantIds;
+
+      // Subcollection: Participants in the room
+      match /participants/{participantId} {
+        // Members accessing the room can list participants
+        allow list: if isSignedIn() && isValidId(roomId);
+
+        allow get: if isSignedIn() &&
+          isValidId(roomId) &&
+          isValidId(participantId);
+
+        allow create: if isSignedIn() &&
+          isValidId(roomId) &&
+          isValidId(participantId) &&
+          participantId == request.auth.uid &&
+          isValidParticipant(incoming(), participantId) &&
+          get(/databases/$(database)/documents/rooms/$(roomId)).data.status != 'ended' &&
+          (
+            get(/databases/$(database)/documents/rooms/$(roomId)).data.participantCount < 2 ||
+            request.auth.uid in get(/databases/$(database)/documents/rooms/$(roomId)).data.participantIds
+          );
+
+        allow update: if isSignedIn() &&
+          isValidId(roomId) &&
+          isValidId(participantId) &&
+          participantId == request.auth.uid &&
+          isValidParticipant(incoming(), participantId) &&
+          incoming().userId == existing().userId &&
+          incoming().role == existing().role;
+
+        allow delete: if isSignedIn() &&
+          isValidId(roomId) &&
+          isValidId(participantId) &&
+          (participantId == request.auth.uid || request.auth.uid in get(/databases/$(database)/documents/rooms/$(roomId)).data.participantIds);
+      }
+
+      // Subcollection: Chat messages inside room
+      match /messages/{messageId} {
+        allow list: if isSignedIn() && isValidId(roomId);
+
+        allow get: if isSignedIn() &&
+          isValidId(roomId) &&
+          isValidId(messageId);
+
+        allow create: if isSignedIn() &&
+          isValidId(roomId) &&
+          isValidId(messageId) &&
+          get(/databases/$(database)/documents/rooms/$(roomId)).data.status != 'ended' &&
+          request.auth.uid in get(/databases/$(database)/documents/rooms/$(roomId)).data.participantIds &&
+          incoming().senderId == request.auth.uid &&
+          incoming().roomId == roomId &&
+          incoming().text is string &&
+          incoming().text.size() > 0 &&
+          incoming().text.size() <= 500;
+
+        allow delete: if isSignedIn() &&
+          isValidId(roomId) &&
+          isValidId(messageId) &&
+          request.auth.uid in get(/databases/$(database)/documents/rooms/$(roomId)).data.participantIds;
+
+        allow update: if false;
+      }
+
+      // Subcollection: WebRTC Call Session (SDP offers/answers)
+      match /call_session/{sessionId} {
+        allow list: if isSignedIn() && isValidId(roomId);
+
+        allow get: if isSignedIn() &&
+          isValidId(roomId) &&
+          isValidId(sessionId);
+
+        allow create, update: if isSignedIn() &&
+          isValidId(roomId) &&
+          isValidId(sessionId) &&
+          request.auth.uid in get(/databases/$(database)/documents/rooms/$(roomId)).data.participantIds &&
+          incoming().status in ['idle', 'calling', 'connected', 'ended'];
+
+        allow delete: if isSignedIn() &&
+          isValidId(roomId) &&
+          isValidId(sessionId) &&
+          request.auth.uid in get(/databases/$(database)/documents/rooms/$(roomId)).data.participantIds;
+      }
+
+      // Subcollection: WebRTC ICE Candidates
+      match /call_candidates/{candidateId} {
+        allow list: if isSignedIn() && isValidId(roomId);
+
+        allow get: if isSignedIn() &&
+          isValidId(roomId) &&
+          isValidId(candidateId);
+
+        allow create: if isSignedIn() &&
+          isValidId(roomId) &&
+          isValidId(candidateId) &&
+          request.auth.uid in get(/databases/$(database)/documents/rooms/$(roomId)).data.participantIds &&
+          incoming().senderId == request.auth.uid &&
+          incoming().type in ['caller', 'callee'];
+
+        allow update, delete: if isSignedIn() &&
+          isValidId(roomId) &&
+          request.auth.uid in get(/databases/$(database)/documents/rooms/$(roomId)).data.participantIds;
+      }
+    }
+  }
+}
